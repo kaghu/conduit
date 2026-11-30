@@ -1,5 +1,12 @@
 import { create } from 'zustand'
-import type { Account, TerminalTab } from '../shared/types'
+import type {
+  Account,
+  AppView,
+  Plan,
+  PlanSummary,
+  StreamEvent,
+  TerminalTab
+} from '../shared/types'
 
 interface AppState {
   // Accounts
@@ -21,6 +28,27 @@ interface AppState {
   // UI
   showAddAccount: boolean
   setShowAddAccount: (show: boolean) => void
+  view: AppView
+  setView: (view: AppView) => void
+
+  // Planner
+  plans: PlanSummary[]
+  setPlans: (plans: PlanSummary[]) => void
+  activePlan: Plan | null
+  /** Replace the active plan (from main) and refresh its sidebar summary. */
+  setActivePlan: (plan: Plan | null) => void
+  /** Planner turn in flight, keyed by plan id; holds the live stream of that turn. */
+  plannerStream: Record<string, StreamEvent[] | undefined>
+  appendPlannerStream: (planId: string, event: StreamEvent) => void
+  setPlannerBusy: (planId: string, busy: boolean) => void
+  /** Live run output per exec item id (current session only; full log lives on disk). */
+  itemStream: Record<string, StreamEvent[]>
+  appendItemStream: (itemId: string, event: StreamEvent) => void
+  resetItemStream: (itemId: string) => void
+}
+
+function toSummary({ id, title, accountId, workdir, updatedAt }: Plan): PlanSummary {
+  return { id, title, accountId, workdir, updatedAt }
 }
 
 export const useAppStore = create<AppState>((set) => ({
@@ -89,5 +117,43 @@ export const useAppStore = create<AppState>((set) => ({
 
   // UI
   showAddAccount: false,
-  setShowAddAccount: (show) => set({ showAddAccount: show })
+  setShowAddAccount: (show) => set({ showAddAccount: show }),
+  view: 'planner',
+  setView: (view) => set({ view }),
+
+  // Planner
+  plans: [],
+  setPlans: (plans) => set({ plans }),
+  activePlan: null,
+  setActivePlan: (plan) =>
+    set((state) => {
+      if (!plan) return { activePlan: null }
+      const exists = state.plans.some((p) => p.id === plan.id)
+      const summary = toSummary(plan)
+      return {
+        activePlan: plan,
+        plans: exists
+          ? state.plans.map((p) => (p.id === plan.id ? summary : p))
+          : [summary, ...state.plans]
+      }
+    }),
+  plannerStream: {},
+  appendPlannerStream: (planId, event) =>
+    set((state) => ({
+      plannerStream: {
+        ...state.plannerStream,
+        [planId]: [...(state.plannerStream[planId] ?? []), event]
+      }
+    })),
+  setPlannerBusy: (planId, busy) =>
+    set((state) => ({
+      plannerStream: { ...state.plannerStream, [planId]: busy ? [] : undefined }
+    })),
+  itemStream: {},
+  appendItemStream: (itemId, event) =>
+    set((state) => ({
+      itemStream: { ...state.itemStream, [itemId]: [...(state.itemStream[itemId] ?? []), event] }
+    })),
+  resetItemStream: (itemId) =>
+    set((state) => ({ itemStream: { ...state.itemStream, [itemId]: [] } }))
 }))

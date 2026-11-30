@@ -150,7 +150,7 @@ function resolveClaudePathUnix(): string {
   return 'claude'
 }
 
-function resolveClaudePath(): string {
+export function resolveClaudePath(): string {
   if (_claudePath) return _claudePath
   _claudePath =
     os.platform() === 'win32' ? resolveClaudePathWindows() : resolveClaudePathUnix()
@@ -179,13 +179,20 @@ export function setOnExit(cb: ExitCallback): void {
   onExitCallback = cb
 }
 
+/** cwd comes from the renderer — only trust an absolute path to an existing dir. */
+export function resolveWorkdir(accountId: string, cwd?: string): string {
+  return cwd && path.isAbsolute(cwd) && isExistingDir(cwd) ? cwd : getAccountWorkspaceDir(accountId)
+}
+
+/** Env for any claude process running as `accountId`. */
+export function buildClaudeEnv(accountId: string): NodeJS.ProcessEnv {
+  return { ...process.env, CLAUDE_CONFIG_DIR: getAccountConfigDir(accountId) }
+}
+
 function spawnTerminal(accountId: string, command: string, args: string[], cwd?: string): string {
   const id = uuidv4()
   const configDir = getAccountConfigDir(accountId)
-  // cwd comes from the renderer — only trust an absolute path to an existing dir.
-  const workspaceDir = cwd && path.isAbsolute(cwd) && isExistingDir(cwd)
-    ? cwd
-    : getAccountWorkspaceDir(accountId)
+  const workspaceDir = resolveWorkdir(accountId, cwd)
   debugLog(
     'spawnTerminal id=%s cmd=%s args=%j configDir=%s workspaceDir=%s',
     id,
@@ -200,11 +207,7 @@ function spawnTerminal(accountId: string, command: string, args: string[], cwd?:
     cols: 80,
     rows: 24,
     cwd: workspaceDir,
-    env: {
-      ...process.env,
-      CLAUDE_CONFIG_DIR: configDir,
-      TERM: 'xterm-256color'
-    }
+    env: { ...buildClaudeEnv(accountId), TERM: 'xterm-256color' }
   })
 
   const managed: ManagedTerminal = { id, accountId, pty: term }
@@ -268,20 +271,28 @@ function spawnClaudeTerminal(accountId: string, claudePath: string, label: strin
 
 // Run claude inside an interactive shell so exiting claude leaves a prompt
 // in the same tab instead of a dead PTY.
-export function createTerminal(accountId: string, cwd?: string): string {
+// `resumeSessionId` (validated as a uuid-ish token) opens that session instead.
+export function createTerminal(accountId: string, cwd?: string, resumeSessionId?: string): string {
   const claudePath = resolveClaudePath()
+  const resume =
+    resumeSessionId && /^[A-Za-z0-9-]+$/.test(resumeSessionId) ? ` --resume ${resumeSessionId}` : ''
   if (os.platform() === 'win32') {
     // ponytail: always powershell.exe; detect pwsh if users want PS 7
     const quoted = `'${claudePath.replace(/'/g, "''")}'`
     return spawnTerminal(
       accountId,
       'powershell.exe',
-      ['-NoLogo', '-NoExit', '-Command', `& ${quoted}`],
+      ['-NoLogo', '-NoExit', '-Command', `& ${quoted}${resume}`],
       cwd
     )
   }
   const shell = process.env.SHELL || '/bin/zsh'
-  return spawnTerminal(accountId, shell, ['-l', '-c', `"${claudePath}"; exec "${shell}" -l`], cwd)
+  return spawnTerminal(
+    accountId,
+    shell,
+    ['-l', '-c', `"${claudePath}"${resume}; exec "${shell}" -l`],
+    cwd
+  )
 }
 
 export function createAuthTerminal(accountId: string): string {

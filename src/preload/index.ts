@@ -33,7 +33,8 @@ const api: ConduitAPI = {
     pickDirectory: (defaultPath) => ipcRenderer.invoke('dialog:pick-directory', defaultPath)
   },
   terminal: {
-    create: (accountId, cwd) => ipcRenderer.invoke('terminal:create', accountId, cwd),
+    create: (accountId, cwd, resumeSessionId) =>
+      ipcRenderer.invoke('terminal:create', accountId, cwd, resumeSessionId),
     write: (terminalId, data) => ipcRenderer.send('terminal:write', terminalId, data),
     resize: (terminalId, cols, rows) =>
       ipcRenderer.send('terminal:resize', terminalId, cols, rows),
@@ -49,6 +50,34 @@ const api: ConduitAPI = {
         callback(terminalId, code)
       ipcRenderer.on('terminal:exit', handler)
       return () => ipcRenderer.removeListener('terminal:exit', handler)
+    }
+  },
+  plan: {
+    list: () => ipcRenderer.invoke('plan:list'),
+    get: (planId) => ipcRenderer.invoke('plan:get', planId),
+    create: (data) => ipcRenderer.invoke('plan:create', data),
+    save: (plan) => ipcRenderer.invoke('plan:save', plan),
+    delete: (planId) => ipcRenderer.invoke('plan:delete', planId)
+  },
+  planner: {
+    send: (planId, text, generate) => ipcRenderer.invoke('planner:send', planId, text, generate),
+    cancel: (planId) => ipcRenderer.send('planner:cancel', planId),
+    onEvent: (callback) => {
+      const handler = (_e: Electron.IpcRendererEvent, event: Parameters<typeof callback>[0]) =>
+        callback(event)
+      ipcRenderer.on('planner:event', handler)
+      return () => ipcRenderer.removeListener('planner:event', handler)
+    }
+  },
+  run: {
+    start: (planId) => ipcRenderer.invoke('run:start', planId),
+    stop: (planId) => ipcRenderer.send('run:stop', planId),
+    log: (planId, itemId) => ipcRenderer.invoke('run:log', planId, itemId),
+    onEvent: (callback) => {
+      const handler = (_e: Electron.IpcRendererEvent, event: Parameters<typeof callback>[0]) =>
+        callback(event)
+      ipcRenderer.on('run:event', handler)
+      return () => ipcRenderer.removeListener('run:event', handler)
     }
   }
 }

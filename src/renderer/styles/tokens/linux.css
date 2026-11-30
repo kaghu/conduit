@@ -38,7 +38,7 @@
   /* Vanilla application layout — 3rem collapsed side navigation */
   --ds-spacing-inset: 1rem;
   --ds-spacing-gap: 0.5rem;
-  --ds-sidebar-width: 3rem;
+  --ds-sidebar-width: clamp(15rem, 25vw, 24rem);
   --ds-titlebar-min-height: 2.5rem;
   --ds-tab-bar-height: 2.5rem;
 }

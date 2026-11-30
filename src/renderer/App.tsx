@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
+import type { Plan } from '../shared/types'
 import { useAppStore } from './store'
 import { Sidebar } from './components/Sidebar'
 import { MainArea } from './components/MainArea'
 import { AddAccountModal } from './components/AddAccountModal'
 import { WelcomePage } from './components/WelcomePage'
+import { PlannerView } from './components/planner/PlannerView'
 
 export function App() {
-  const { setAccounts, setActiveAccount, showAddAccount, accounts, activeAccountId } =
+  const { setAccounts, setActiveAccount, showAddAccount, accounts, activeAccountId, view } =
     useAppStore()
   const [isLoading, setIsLoading] = useState(true)
 
@@ -33,6 +35,43 @@ export function App() {
     })
   }, [])
 
+  // Planner and run events update whichever plan they belong to if it is open.
+  useEffect(() => {
+    const adopt = (plan: Plan) => {
+      const s = useAppStore.getState()
+      if (s.activePlan?.id === plan.id) s.setActivePlan(plan)
+    }
+    const offPlanner = window.conduit.planner.onEvent((e) => {
+      const s = useAppStore.getState()
+      if (e.kind === 'stream') s.appendPlannerStream(e.planId, e.event)
+      else if (e.kind === 'plan') adopt(e.plan)
+      else {
+        s.setPlannerBusy(e.planId, false)
+        if (e.plan) adopt(e.plan)
+        if (e.kind === 'error' && !e.plan) console.error('Planner error:', e.message)
+      }
+    })
+    const offRun = window.conduit.run.onEvent((e) => {
+      const s = useAppStore.getState()
+      if (e.kind === 'item-event') {
+        s.appendItemStream(e.itemId, e.event)
+        return
+      }
+      if (s.activePlan?.id === e.planId) {
+        // Fresh live stream whenever an item starts running.
+        for (const item of e.run.items) {
+          const prev = s.activePlan.run.items.find((i) => i.id === item.id)
+          if (item.status === 'running' && prev?.status !== 'running') s.resetItemStream(item.id)
+        }
+        s.setActivePlan({ ...s.activePlan, run: e.run })
+      }
+    })
+    return () => {
+      offPlanner()
+      offRun()
+    }
+  }, [])
+
   useEffect(() => {
     window.conduit.account.list().then((accounts) => {
       setAccounts(accounts)
@@ -54,7 +93,7 @@ export function App() {
   return (
     <div className="application-shell">
       <Sidebar />
-      <MainArea />
+      {view === 'planner' ? <PlannerView /> : <MainArea />}
       {showAddAccount && <AddAccountModal />}
     </div>
   )

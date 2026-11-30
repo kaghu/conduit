@@ -1,7 +1,10 @@
 import { ipcMain, BrowserWindow, dialog } from 'electron'
 import fs from 'node:fs'
 import path from 'node:path'
-import type { MenuState, Platform } from '../shared/types'
+import type { MenuState, Plan, PlannerEvent, Platform, RunEvent } from '../shared/types'
+import { createPlan, deletePlan, getPlan, listPlans, recoverInterruptedRuns, updatePlan } from './plan-store'
+import { cancelPlanner, sendPlannerMessage } from './planner-agent'
+import { isRunActive, readItemLog, startRun, stopRun } from './run-manager'
 import { buildAppMenu } from './menu'
 import {
   listAccounts,
@@ -95,8 +98,12 @@ export function registerIPC(mainWindow: BrowserWindow): void {
     return result.filePaths[0]
   })
 
-  ipcMain.handle('terminal:create', (_e, accountId: string, cwd?: string) => {
-    return createTerminal(accountId, typeof cwd === 'string' ? cwd : undefined)
+  ipcMain.handle('terminal:create', (_e, accountId: string, cwd?: string, resume?: string) => {
+    return createTerminal(
+      accountId,
+      typeof cwd === 'string' ? cwd : undefined,
+      typeof resume === 'string' ? resume : undefined
+    )
   })
 
   ipcMain.on('terminal:write', (_e, terminalId: string, data: string) => {
@@ -111,6 +118,8 @@ export function registerIPC(mainWindow: BrowserWindow): void {
     closeTerminal(terminalId)
   })
 
+  registerPlannerIPC(mainWindow)
+
   setOnData((terminalId, data) => {
     mainWindow.webContents.send('terminal:data', terminalId, data)
   })
@@ -118,4 +127,49 @@ export function registerIPC(mainWindow: BrowserWindow): void {
   setOnExit((terminalId, code) => {
     mainWindow.webContents.send('terminal:exit', terminalId, code)
   })
+}
+
+function registerPlannerIPC(mainWindow: BrowserWindow): void {
+  void recoverInterruptedRuns()
+  const emitPlanner = (e: PlannerEvent) => mainWindow.webContents.send('planner:event', e)
+  const emitRun = (e: RunEvent) => mainWindow.webContents.send('run:event', e)
+
+  ipcMain.handle('plan:list', () => listPlans())
+  ipcMain.handle('plan:get', (_e, planId: string) => getPlan(planId))
+  ipcMain.handle('plan:create', (_e, data: Pick<Plan, 'title' | 'accountId' | 'workdir'>) =>
+    createPlan({ title: String(data.title), accountId: String(data.accountId), workdir: String(data.workdir) })
+  )
+  // The renderer owns editable fields only; chat history, sessions and run
+  // bookkeeping are owned by the planner agent and run manager.
+  ipcMain.handle('plan:save', (_e, incoming: Plan) =>
+    updatePlan(incoming.id, (p) => {
+      p.title = incoming.title
+      p.accountId = incoming.accountId
+      p.workdir = incoming.workdir
+      p.model = incoming.model || undefined
+      p.phases = incoming.phases
+      if (!isRunActive(p.id)) p.run.items = incoming.run.items
+    })
+  )
+  ipcMain.handle('plan:delete', (_e, planId: string) => {
+    cancelPlanner(planId)
+    stopRun(planId)
+    return deletePlan(planId)
+  })
+
+  ipcMain.handle('planner:send', async (_e, planId: string, text: string, generate: boolean) => {
+    try {
+      await sendPlannerMessage(planId, String(text ?? ''), generate === true, emitPlanner)
+    } catch (err) {
+      emitPlanner({ planId, kind: 'error', message: (err as Error).message })
+    }
+  })
+  ipcMain.on('planner:cancel', (_e, planId: string) => cancelPlanner(planId))
+
+  ipcMain.handle('run:start', async (_e, planId: string) => {
+    // Fire and forget: progress arrives via run:event.
+    void startRun(planId, emitRun).catch(() => undefined)
+  })
+  ipcMain.on('run:stop', (_e, planId: string) => stopRun(planId))
+  ipcMain.handle('run:log', (_e, planId: string, itemId: string) => readItemLog(planId, itemId))
 }
