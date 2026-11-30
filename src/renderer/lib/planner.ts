@@ -23,7 +23,8 @@ export async function openPlan(planId: string): Promise<void> {
 
 export async function createPlanInteractive(): Promise<void> {
   const s = useAppStore.getState()
-  const account = s.accounts.find((a) => a.id === s.activeAccountId) ?? s.accounts[0]
+  // New plans always belong to the active account.
+  const account = s.accounts.find((a) => a.id === s.activeAccountId)
   if (!account) return
   const workdir = await window.conduit.dialog.pickDirectory(account.workspaceDir)
   if (!workdir) return

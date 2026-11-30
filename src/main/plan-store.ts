@@ -21,12 +21,13 @@ async function writeAtomic(file: string, data: string): Promise<void> {
   await fs.rename(tmp, file)
 }
 
-export async function listPlans(): Promise<PlanSummary[]> {
+/** All plans, or only those owned by `accountId`. */
+export async function listPlans(accountId?: string): Promise<PlanSummary[]> {
   await fs.mkdir(PLANS_DIR, { recursive: true })
   const files = (await fs.readdir(PLANS_DIR)).filter((f) => f.endsWith('.json'))
   const plans = await Promise.all(files.map((f) => getPlan(f.slice(0, -5)).catch(() => null)))
   return plans
-    .filter((p): p is Plan => p !== null)
+    .filter((p): p is Plan => p !== null && (!accountId || p.accountId === accountId))
     .map(({ id, title, accountId, workdir, updatedAt }) => ({ id, title, accountId, workdir, updatedAt }))
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
 }

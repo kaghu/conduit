@@ -53,7 +53,7 @@ const api: ConduitAPI = {
     }
   },
   plan: {
-    list: () => ipcRenderer.invoke('plan:list'),
+    list: (accountId) => ipcRenderer.invoke('plan:list', accountId),
     get: (planId) => ipcRenderer.invoke('plan:get', planId),
     create: (data) => ipcRenderer.invoke('plan:create', data),
     save: (plan) => ipcRenderer.invoke('plan:save', plan),

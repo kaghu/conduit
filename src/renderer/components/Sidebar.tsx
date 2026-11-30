@@ -42,12 +42,18 @@ function NavItem({
 }
 
 export function Sidebar() {
-  const { view, setView, plans, setPlans, activePlan, setActivePlan, tabs } = useAppStore()
-  const terminalCount = Object.values(tabs).reduce((n, t) => n + t.length, 0)
+  const { view, setView, plans, setPlans, activePlan, setActivePlan, tabs, activeAccountId } =
+    useAppStore()
+  const terminalCount = activeAccountId ? (tabs[activeAccountId]?.length ?? 0) : 0
 
   useEffect(() => {
-    window.conduit.plan.list().then(setPlans)
-  }, [setPlans])
+    if (!activeAccountId) return
+    let current = true
+    window.conduit.plan.list(activeAccountId).then((list) => current && setPlans(list))
+    return () => {
+      current = false
+    }
+  }, [activeAccountId, setPlans])
 
   const handleDeletePlan = async (planId: string) => {
     await window.conduit.plan.delete(planId)
@@ -56,7 +62,10 @@ export function Sidebar() {
   }
 
   return (
-    <aside className="titlebar-drag sidebar-rail flex shrink-0 flex-col border-r border-chrome-border bg-chrome">
+    // Only the top strip drags the window: a drag region under the whole
+    // sidebar swallows clicks on popups that open over it (the account menu).
+    <aside className="sidebar-rail relative flex shrink-0 flex-col border-r border-chrome-border bg-chrome">
+      <div className="titlebar-drag sidebar-drag-strip" aria-hidden />
       <nav className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
         <NavItem
           icon={<LayoutDashboard className="size-4" />}

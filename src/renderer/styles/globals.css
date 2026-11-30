@@ -55,6 +55,21 @@
   -webkit-app-region: no-drag;
 }
 
+/*
+  Popups are portaled to <body> but can sit over a drag region (e.g. the
+  account menu opens over the sidebar). Electron gives drag regions priority
+  over anything drawn on top, so popup layers must opt out or clicks are lost.
+*/
+[data-radix-popper-content-wrapper],
+[data-slot="dropdown-menu-content"],
+[data-slot="dropdown-menu-sub-content"],
+[data-slot="context-menu-content"],
+[data-slot="context-menu-sub-content"],
+[data-slot="dialog-overlay"],
+[data-slot="dialog-content"] {
+  -webkit-app-region: no-drag;
+}
+
 /* macOS traffic-light clearance (Apple HIG) */
 [data-platform="darwin"] .titlebar-macos-padding {
   padding-left: 5rem;
@@ -117,6 +132,17 @@
   min-width: var(--ds-sidebar-width);
   padding-top: var(--spacing-inset);
   padding-bottom: var(--spacing-inset);
+}
+
+/* Window-drag handle across the rail's top padding (traffic-light area on macOS). */
+.sidebar-drag-strip {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: var(--spacing-inset);
+}
+
+[data-platform="darwin"] .sidebar-drag-strip {
+  height: var(--ds-titlebar-min-height);
 }
 
 /* macOS — generous rail inset (Apple HIG) */

@@ -54,7 +54,13 @@ export function registerIPC(mainWindow: BrowserWindow): void {
   ipcMain.handle('account:list', () => listAccounts())
   ipcMain.handle('account:create', (_e, data) => createAccount(data))
   ipcMain.handle('account:update', (_e, id: string, data) => updateAccount(id, data))
-  ipcMain.handle('account:delete', (_e, id: string) => {
+  // An account owns its plans and runs; they go with it.
+  ipcMain.handle('account:delete', async (_e, id: string) => {
+    for (const plan of await listPlans(id)) {
+      cancelPlanner(plan.id)
+      stopRun(plan.id)
+      await deletePlan(plan.id)
+    }
     deleteAccount(id)
   })
   ipcMain.handle('account:logout', (_e, id: string) => logoutAccount(id))
@@ -134,17 +140,18 @@ function registerPlannerIPC(mainWindow: BrowserWindow): void {
   const emitPlanner = (e: PlannerEvent) => mainWindow.webContents.send('planner:event', e)
   const emitRun = (e: RunEvent) => mainWindow.webContents.send('run:event', e)
 
-  ipcMain.handle('plan:list', () => listPlans())
+  ipcMain.handle('plan:list', (_e, accountId: string) => listPlans(String(accountId)))
   ipcMain.handle('plan:get', (_e, planId: string) => getPlan(planId))
-  ipcMain.handle('plan:create', (_e, data: Pick<Plan, 'title' | 'accountId' | 'workdir'>) =>
-    createPlan({ title: String(data.title), accountId: String(data.accountId), workdir: String(data.workdir) })
-  )
+  ipcMain.handle('plan:create', (_e, data: Pick<Plan, 'title' | 'accountId' | 'workdir'>) => {
+    if (!listAccounts().some((a) => a.id === data.accountId)) throw new Error('Unknown account')
+    return createPlan({ title: String(data.title), accountId: data.accountId, workdir: String(data.workdir) })
+  })
   // The renderer owns editable fields only; chat history, sessions and run
-  // bookkeeping are owned by the planner agent and run manager.
+  // bookkeeping are owned by the planner agent and run manager. accountId is
+  // fixed at creation so a plan can never run on another account's credits.
   ipcMain.handle('plan:save', (_e, incoming: Plan) =>
     updatePlan(incoming.id, (p) => {
       p.title = incoming.title
-      p.accountId = incoming.accountId
       p.workdir = incoming.workdir
       p.model = incoming.model || undefined
       p.phases = incoming.phases

@@ -68,15 +68,29 @@ export const useAppStore = create<AppState>((set) => ({
       const accounts = state.accounts.filter((a) => a.id !== id)
       const { [id]: _tabs, ...tabs } = state.tabs
       const { [id]: _activeTab, ...activeTabId } = state.activeTabId
+      const activeAccountId =
+        state.activeAccountId === id ? (accounts[0]?.id ?? null) : state.activeAccountId
+      const switched = activeAccountId !== state.activeAccountId
       return {
         accounts,
         tabs,
         activeTabId,
-        activeAccountId:
-          state.activeAccountId === id ? (accounts[0]?.id ?? null) : state.activeAccountId
+        activeAccountId,
+        // Plans belong to one account: switching away clears them from view.
+        ...(switched ? { plans: [], activePlan: null } : {})
       }
     }),
-  setActiveAccount: (id) => set({ activeAccountId: id }),
+  // Each account has its own planner, terminals and execution boards.
+  setActiveAccount: (id) =>
+    set((state) =>
+      state.activeAccountId === id
+        ? {}
+        : {
+            activeAccountId: id,
+            plans: [],
+            activePlan: state.activePlan?.accountId === id ? state.activePlan : null
+          }
+    ),
   updateAccount: (id, data) =>
     set((state) => ({
       accounts: state.accounts.map((a) => (a.id === id ? { ...a, ...data } : a))
@@ -128,6 +142,8 @@ export const useAppStore = create<AppState>((set) => ({
   setActivePlan: (plan) =>
     set((state) => {
       if (!plan) return { activePlan: null }
+      // Never surface another account's plan (e.g. a late IPC reply after switching).
+      if (plan.accountId !== state.activeAccountId) return {}
       const exists = state.plans.some((p) => p.id === plan.id)
       const summary = toSummary(plan)
       return {

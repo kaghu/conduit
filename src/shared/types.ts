@@ -71,7 +71,8 @@ export interface ConduitAPI {
     onExit: (callback: (terminalId: string, code: number) => void) => () => void
   }
   plan: {
-    list: () => Promise<PlanSummary[]>
+    /** Plans owned by one account — plans never cross accounts. */
+    list: (accountId: string) => Promise<PlanSummary[]>
     get: (planId: string) => Promise<Plan | null>
     create: (data: Pick<Plan, 'title' | 'accountId' | 'workdir'>) => Promise<Plan>
     save: (plan: Plan) => Promise<Plan>

@@ -7,7 +7,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
@@ -62,12 +61,10 @@ function PlannerHome() {
 
 export function PlannerView() {
   const plan = useAppStore((s) => s.activePlan)
-  const accounts = useAppStore((s) => s.accounts)
   const [showPanel, setShowPanel] = useState(true)
 
   if (!plan) return <PlannerHome />
 
-  const account = accounts.find((a) => a.id === plan.accountId)
   const model = MODELS.find((m) => m.value === plan.model) ?? { value: plan.model, label: plan.model ?? '' }
 
   const changeWorkdir = async () => {
@@ -102,18 +99,10 @@ export function PlannerView() {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button size="xs" variant="ghost" className="titlebar-no-drag text-text-secondary">
-                {account?.alias ?? 'Account'} · {model.label} <ChevronDown />
+                {model.label} <ChevronDown />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuLabel className="text-xs text-text-muted">Run as</DropdownMenuLabel>
-              {accounts.map((a) => (
-                <DropdownMenuItem key={a.id} onSelect={() => editActivePlan((p) => ({ ...p, accountId: a.id }))}>
-                  {a.alias}
-                  {a.id === plan.accountId && ' ✓'}
-                </DropdownMenuItem>
-              ))}
-              <DropdownMenuSeparator />
               <DropdownMenuLabel className="text-xs text-text-muted">Model</DropdownMenuLabel>
               {MODELS.map((m) => (
                 <DropdownMenuItem key={m.label} onSelect={() => editActivePlan((p) => ({ ...p, model: m.value }))}>
