@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { LayoutDashboard, Plus, SquareTerminal, Trash2 } from 'lucide-react'
 import { useAppStore } from '../store'
+import { ResizeHandle } from './ResizeHandle'
 import { UserMenu } from './UserMenu'
 import { Separator } from '@/components/ui/separator'
 import { cn } from '@/lib/utils'
@@ -130,6 +131,7 @@ export function Sidebar() {
 
       <Separator className="my-2 bg-chrome-border" />
       <UserMenu />
+      <ResizeHandle panel="sidebar" edge="right" />
     </aside>
   )
 }

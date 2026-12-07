@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import type { ExecItem, ExecStatus, InstructionKind, Plan, StreamEvent } from '../../../shared/types'
 import { useAppStore } from '../../store'
+import { ResizeHandle } from '@/components/ResizeHandle'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -262,7 +263,8 @@ export function ExecutionPanel({ plan }: { plan: Plan }) {
   const logItem = items.find((i) => i.id === logItemId) ?? null
 
   return (
-    <aside className="flex w-[22rem] shrink-0 flex-col border-l border-chrome-border bg-chrome">
+    <aside className="relative flex w-(--ds-execution-width) shrink-0 flex-col border-l border-chrome-border bg-chrome">
+      <ResizeHandle panel="execution" edge="left" />
       <div className="flex items-center gap-2 border-b border-chrome-border px-3 py-2">
         <ListChecks className="size-4 text-text-muted" />
         <span className="text-sm font-semibold text-text-primary">Execution</span>

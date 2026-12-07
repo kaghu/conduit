@@ -7,6 +7,25 @@ import type {
   StreamEvent,
   TerminalTab
 } from '../shared/types'
+import { DEFAULT_TICKET_FILTER, type TicketFilter } from './lib/ticket-filter'
+
+export type ResizablePanel = 'sidebar' | 'execution'
+/** Widths in px; null means the default from the design tokens. */
+type PanelWidths = Record<ResizablePanel, number | null>
+
+const PANEL_WIDTHS_KEY = 'conduit.panelWidths'
+
+function loadPanelWidths(): PanelWidths {
+  const widths: PanelWidths = { sidebar: null, execution: null }
+  try {
+    const saved = JSON.parse(localStorage.getItem(PANEL_WIDTHS_KEY) ?? '{}')
+    if (typeof saved?.sidebar === 'number') widths.sidebar = saved.sidebar
+    if (typeof saved?.execution === 'number') widths.execution = saved.execution
+  } catch {
+    // Corrupt preference: fall back to the defaults.
+  }
+  return widths
+}
 
 interface AppState {
   // Accounts
@@ -30,6 +49,8 @@ interface AppState {
   setShowAddAccount: (show: boolean) => void
   view: AppView
   setView: (view: AppView) => void
+  panelWidths: PanelWidths
+  setPanelWidth: (panel: ResizablePanel, width: number | null) => void
 
   // Planner
   plans: PlanSummary[]
@@ -45,6 +66,9 @@ interface AppState {
   itemStream: Record<string, StreamEvent[]>
   appendItemStream: (itemId: string, event: StreamEvent) => void
   resetItemStream: (itemId: string) => void
+  /** Which tickets the plan canvas shows. */
+  ticketFilter: TicketFilter
+  setTicketFilter: (patch: Partial<TicketFilter>) => void
 }
 
 function toSummary({ id, title, accountId, workdir, updatedAt }: Plan): PlanSummary {
@@ -134,6 +158,13 @@ export const useAppStore = create<AppState>((set) => ({
   setShowAddAccount: (show) => set({ showAddAccount: show }),
   view: 'planner',
   setView: (view) => set({ view }),
+  panelWidths: loadPanelWidths(),
+  setPanelWidth: (panel, width) =>
+    set((state) => {
+      const panelWidths = { ...state.panelWidths, [panel]: width }
+      localStorage.setItem(PANEL_WIDTHS_KEY, JSON.stringify(panelWidths))
+      return { panelWidths }
+    }),
 
   // Planner
   plans: [],
@@ -165,6 +196,8 @@ export const useAppStore = create<AppState>((set) => ({
     set((state) => ({
       plannerStream: { ...state.plannerStream, [planId]: busy ? [] : undefined }
     })),
+  ticketFilter: DEFAULT_TICKET_FILTER,
+  setTicketFilter: (patch) => set((state) => ({ ticketFilter: { ...state.ticketFilter, ...patch } })),
   itemStream: {},
   appendItemStream: (itemId, event) =>
     set((state) => ({

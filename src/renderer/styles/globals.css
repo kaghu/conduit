@@ -107,6 +107,12 @@
   flex-direction: column;
 }
 
+/* Plan canvas — dependency links */
+.plan-canvas {
+  --xy-edge-stroke: var(--color-text-muted);
+  --xy-edge-stroke-width: 1.5;
+}
+
 /* Layout spacing — 16px container padding, 8px internal gaps */
 .container-pad {
   padding: var(--spacing-inset);

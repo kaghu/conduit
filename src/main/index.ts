@@ -5,17 +5,21 @@ import { closeAllTerminals } from './terminal-manager'
 
 let mainWindow: BrowserWindow | null = null
 
-function getIconPath(): string {
+function getIconPath(file: string): string {
   return app.isPackaged
-    ? path.join(process.resourcesPath, 'icon.png')
-    : path.join(__dirname, '../../resources/icon.png')
+    ? path.join(process.resourcesPath, file)
+    : path.join(__dirname, '../../resources', file)
 }
 
 function createWindow(): void {
-  const icon = nativeImage.createFromPath(getIconPath())
+  // Window icon for Windows/Linux; macOS ignores it.
+  const icon = nativeImage.createFromPath(getIconPath('icon-foreground.png'))
 
-  if (process.platform === 'darwin') {
-    app.dock.setIcon(icon)
+  // A packaged macOS app shows its Liquid Glass icon from the bundle (resources/icon.icon);
+  // setting a PNG here would replace it. Only the dev build, which runs inside the stock
+  // Electron.app, needs a Dock icon set at runtime.
+  if (process.platform === 'darwin' && !app.isPackaged) {
+    app.dock?.setIcon(nativeImage.createFromPath(getIconPath('icon-transparent.png')))
   }
 
   mainWindow = new BrowserWindow({

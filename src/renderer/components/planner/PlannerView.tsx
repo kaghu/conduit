@@ -14,6 +14,7 @@ import { createPlanInteractive, editActivePlan, folderName, openPlan } from '@/l
 import { PlanCanvas } from './PlanCanvas'
 import { PlannerChat } from './PlannerChat'
 import { ExecutionPanel } from './ExecutionPanel'
+import { TicketToolbar } from './TicketToolbar'
 
 const MODELS: { value: string | undefined; label: string }[] = [
   { value: undefined, label: 'Default model' },
@@ -125,9 +126,12 @@ export function PlannerView() {
       </header>
 
       <div className="flex min-h-0 flex-1">
-        <div className="relative min-w-0 flex-1">
-          <PlanCanvas plan={plan} />
-          <PlannerChat plan={plan} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <TicketToolbar plan={plan} />
+          <div className="relative min-h-0 flex-1">
+            <PlanCanvas plan={plan} />
+            <PlannerChat plan={plan} />
+          </div>
         </div>
         {showPanel && <ExecutionPanel plan={plan} />}
       </div>

@@ -12,24 +12,25 @@ files:
 asarUnpack:
   - node_modules/node-pty/**/*
 extraResources:
-  - from: resources/icon.png
-    to: icon.png
+  - from: resources/icon-foreground.png
+    to: icon-foreground.png
 artifactName: ${productName}-${version}-${os}-${arch}.${ext}
 mac:
-  icon: resources/icon.png
+  # Icon Composer (Liquid Glass) icon; compiled by Xcode 26's actool at package time.
+  icon: resources/icon.icon
   category: public.app-category.developer-tools
   target:
     - dmg
     - zip
 win:
-  icon: resources/icon.png
+  icon: resources/icon-foreground.png
   target:
     - nsis
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
 linux:
-  icon: resources/icon.png
+  icon: resources/icon-foreground.png
   category: Development
   maintainer: conduit
   synopsis: Multi-account Claude terminal manager

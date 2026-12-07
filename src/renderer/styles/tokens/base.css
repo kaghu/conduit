@@ -104,6 +104,7 @@
   --ds-spacing-inset: 1rem;
   --ds-spacing-gap: 0.5rem;
   --ds-sidebar-width: clamp(15rem, 25vw, 24rem);
+  --ds-execution-width: min(22rem, 40vw);
   --ds-titlebar-min-height: 2.75rem;
   --ds-tab-bar-height: 2.5rem;
 

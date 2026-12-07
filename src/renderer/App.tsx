@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import type { Plan } from '../shared/types'
 import { useAppStore } from './store'
 import { Sidebar } from './components/Sidebar'
@@ -10,7 +10,20 @@ import { PlannerView } from './components/planner/PlannerView'
 export function App() {
   const { setAccounts, setActiveAccount, showAddAccount, accounts, activeAccountId, view } =
     useAppStore()
+  const panelWidths = useAppStore((s) => s.panelWidths)
   const [isLoading, setIsLoading] = useState(true)
+
+  // User-resized panels override the width tokens. The vw caps keep room for the
+  // main view when the window is narrower than it was when the width was chosen.
+  useLayoutEffect(() => {
+    const { style } = document.documentElement
+    const apply = (token: string, width: number | null, cap: string) => {
+      if (width === null) style.removeProperty(token)
+      else style.setProperty(token, `min(${width}px, ${cap})`)
+    }
+    apply('--ds-sidebar-width', panelWidths.sidebar, '30vw')
+    apply('--ds-execution-width', panelWidths.execution, '40vw')
+  }, [panelWidths])
 
   // Keep the native Accounts menu in sync with the store.
   useEffect(() => {
