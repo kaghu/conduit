@@ -38,7 +38,7 @@
   /* Fluent 2 — size160 (16px) layout inset, size80 (8px) component gap */
   --ds-spacing-inset: 1rem;
   --ds-spacing-gap: 0.5rem;
-  --ds-sidebar-width: 3rem;
+  --ds-sidebar-width: clamp(15rem, 25vw, 24rem);
   --ds-titlebar-min-height: 2rem;
   --ds-tab-bar-height: 2.25rem;
 }
