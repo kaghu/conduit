@@ -1,7 +1,8 @@
-.claude
-.vscode
 node_modules
-out
 dist
+src-tauri/target
+src-tauri/gen/schemas
 .DS_Store
 .idea
+.vscode
+.claude
