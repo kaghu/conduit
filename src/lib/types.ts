@@ -6,6 +6,7 @@ export interface UiState {
   rightWidth: number;
   terminalHeight: number;
   terminalCollapsed: boolean;
+  currentAccountId: string | null;
 }
 
 /** Account (flattened) plus live auth state. */

@@ -24,8 +24,8 @@ vi.mock("@/lib/conduit", () => ({
 import { conduit } from "@/lib/conduit";
 import { handleAuthenticated, useAccounts } from "@/store/accounts";
 import { useTerminals } from "@/store/terminals";
-import { AccountsDialog } from "./AccountsDialog";
-import { PRESET_COLORS } from "./AddAccountForm";
+import { SettingsDialog } from "./SettingsDialog";
+import { PRESET_COLORS } from "@/components/accounts/AddAccountForm";
 
 const acct = (over: Partial<AccountView>): AccountView => ({
   id: "id-1",
@@ -61,7 +61,7 @@ test("Log in is disabled while that account's login tab is open, enabled once it
   expect(screen.getByRole("button", { name: "Log in" })).toBeEnabled();
 });
 
-const renderDialog = () => render(<AccountsDialog open onOpenChange={() => {}} />);
+const renderDialog = () => render(<SettingsDialog open onOpenChange={() => {}} />);
 
 test("shows status per account and Log in only when logged out", () => {
   renderDialog();
@@ -117,7 +117,7 @@ test("successful login adds an external login tab; open replays the log; auth ma
     return "term-9";
   });
   const onOpenChange = vi.fn();
-  render(<AccountsDialog open onOpenChange={onOpenChange} />);
+  render(<SettingsDialog open onOpenChange={onOpenChange} />);
   await userEvent.click(screen.getByRole("button", { name: "Log in" }));
   await vi.waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
 
@@ -141,4 +141,15 @@ test("successful login adds an external login tab; open replays the log; auth ma
 
   handleAuthenticated(acct({ id: "id-2", alias: "Work", authenticated: true, email: "w@x.y" }));
   expect(useTerminals.getState().tabs.find((t) => t.kind === "login")!.title).toBe("Login: Work ✓");
+});
+
+test("shows the Accounts section", () => {
+  render(<SettingsDialog open onOpenChange={() => {}} />);
+  expect(screen.getByRole("heading", { name: "Settings" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Accounts" })).toBeInTheDocument();
+});
+
+test("focusAddAccount focuses the alias field", () => {
+  render(<SettingsDialog open onOpenChange={() => {}} focusAddAccount />);
+  expect(screen.getByLabelText("Alias")).toHaveFocus();
 });

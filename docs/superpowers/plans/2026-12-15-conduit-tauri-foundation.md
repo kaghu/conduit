@@ -23,7 +23,7 @@ The spec is split into four plans, built in order. Each leaves a working app.
 
 1. **Foundation** (this plan): repo reset, scaffold, layout, config and
    account import, accounts and login, terminal panel.
-2. **Boards:** `secrets` (keychain), tracker adapter trait, Jira, Connect board,
+2. **Boards:** `secrets` (keychain), tracker adapter trait, Jira, adding a project (its boards are pulled automatically),
    project picker, Issues view with status switcher, issue details in the info
    panel, then Notion with field mapping.
 3. **Runs:** `runs` and run-driving in `claude` (worktree per run, streamed

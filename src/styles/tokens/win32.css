@@ -1,23 +1,23 @@
 /* Windows — Fluent 2 */
 
 [data-platform="win32"] {
-  --ds-chrome-bg: #f3f3f3;
-  --ds-chrome-border: #e5e5e5;
-  --ds-chrome-hover: #ebebeb;
-  --ds-chrome-active: #e0e0e0;
+  --ds-chrome-bg: #0a0a0a;
+  --ds-chrome-border: #262626;
+  --ds-chrome-hover: #1f1f1f;
+  --ds-chrome-active: #262626;
 
-  --ds-surface: #ffffff;
-  --ds-surface-elevated: #ffffff;
-  --ds-surface-hover: #f5f5f5;
-  --ds-surface-muted: #fafafa;
+  --ds-surface: #171717;
+  --ds-surface-elevated: #1f1f1f;
+  --ds-surface-hover: #262626;
+  --ds-surface-muted: #1a1a1a;
 
-  --ds-border-subtle: #edebe9;
-  --ds-border-focus: #605e5c;
+  --ds-border-subtle: #262626;
+  --ds-border-focus: #525252;
 
-  --ds-text-primary: #1a1a1a;
-  --ds-text-secondary: #323130;
-  --ds-text-muted: #605e5c;
-  --ds-text-faint: #a19f9d;
+  --ds-text-primary: #fafafa;
+  --ds-text-secondary: #d4d4d4;
+  --ds-text-muted: #a3a3a3;
+  --ds-text-faint: #525252;
 
   --ds-accent: #0078d4;
 

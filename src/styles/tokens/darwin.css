@@ -1,23 +1,23 @@
 /* macOS — Apple HIG */
 
 [data-platform="darwin"] {
-  --ds-chrome-bg: #ececec;
-  --ds-chrome-border: #d1d1d1;
-  --ds-chrome-hover: #e0e0e0;
-  --ds-chrome-active: #d8d8d8;
+  --ds-chrome-bg: #0a0a0a;
+  --ds-chrome-border: #262626;
+  --ds-chrome-hover: #1f1f1f;
+  --ds-chrome-active: #262626;
 
-  --ds-surface: #ffffff;
-  --ds-surface-elevated: #ffffff;
-  --ds-surface-hover: #f7f7f7;
-  --ds-surface-muted: #fafafa;
+  --ds-surface: #171717;
+  --ds-surface-elevated: #1f1f1f;
+  --ds-surface-hover: #262626;
+  --ds-surface-muted: #1a1a1a;
 
-  --ds-border-subtle: #e5e5e5;
-  --ds-border-focus: #999999;
+  --ds-border-subtle: #262626;
+  --ds-border-focus: #525252;
 
-  --ds-text-primary: #111111;
-  --ds-text-secondary: #333333;
-  --ds-text-muted: #888888;
-  --ds-text-faint: #bbbbbb;
+  --ds-text-primary: #fafafa;
+  --ds-text-secondary: #d4d4d4;
+  --ds-text-muted: #a3a3a3;
+  --ds-text-faint: #525252;
 
   --ds-accent: #555555;
 

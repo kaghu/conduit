@@ -1,5 +1,6 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import type {
   AccountView,
   AuthMethod,
@@ -27,6 +28,8 @@ function channel(onEvent: (e: TerminalEvent) => void): Channel<TerminalEvent> {
 export const conduit = {
   app: {
     platform: () => call<Platform>("app_platform"),
+    /** The window starts hidden (no white flash); boot shows it after the first frame. */
+    showWindow: () => getCurrentWindow().show(),
   },
   ui: {
     get: () => call<UiState>("ui_get"),

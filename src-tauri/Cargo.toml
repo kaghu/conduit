@@ -21,6 +21,9 @@ uuid = { version = "1", features = ["v4", "serde"] }
 portable-pty = "0.9"
 dirs = "6"
 thiserror = "2"
+# Dev tooling: lets Claude Code drive the running app via @hypothesi/tauri-mcp-server.
+# Registered only in debug builds (see lib.rs).
+tauri-plugin-mcp-bridge = "0.13"
 
 [dev-dependencies]
 tempfile = "3"

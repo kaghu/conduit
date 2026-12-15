@@ -111,7 +111,7 @@ is needed and left the framework open after choosing web UI).
 
 ```
 ┌──────────────────┬──────────────────────────────────────────────┐
-│ ⌕ Project ▾      │ top bar: search · tools · Connect board      │
+│ ⌕ Project ▾      │ top bar: search · tools                      │
 ├──────────────────┼──────────────────────────┬───────────────────┤
 │ ● Issues         │ [Backlog][To Do][Done]   │ right sidebar     │
 │   Planner        │ KEY-12  Fix login        │ Running tasks     │
@@ -122,9 +122,8 @@ is needed and left the framework open after choosing web UI).
 └──────────────────┴──────────────────────────┴───────────────────┘
 ```
 
-- **Top-left: project picker with search.** Lists projects from all connected
-  boards.
-- **Top bar:** search, tools, and **Connect board**.
+- **Top-left: project picker with search.** Lists the user's projects.
+- **Top bar:** search and tools. There is no separate "Connect board" action.
 - **Left sidebar:** the selected project's menu. The first item, **Issues**, is
   selected by default.
 - **Main area:** whatever menu item is selected. Issues shows the issues of one
@@ -136,10 +135,11 @@ is needed and left the framework open after choosing web UI).
 - **Bottom terminal panel** between the sidebars, WebStorm-style: tabs,
   resizable, collapsible. Plain shell tabs; no account, no Claude.
 
-### Connecting a board
+### Boards come from the project
 
-Connect board → pick a supported tracker → enter its token → either pick projects
-one by one or fetch all. Each project becomes an entry in the project picker.
+There is no separate "Connect board" feature. A project pulls its boards
+automatically from its tracker. How a project is added (and where its tracker
+token is entered) is designed in Plan 2.
 
 ### Running an issue
 

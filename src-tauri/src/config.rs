@@ -63,15 +63,19 @@ pub struct UiState {
     pub right_width: u32,
     pub terminal_height: u32,
     pub terminal_collapsed: bool,
+    /// Account shown in the user menu; absent in configs written before it existed.
+    #[serde(default)]
+    pub current_account_id: Option<String>,
 }
 
 impl Default for UiState {
     fn default() -> Self {
         UiState {
-            left_width: 220,
+            left_width: 240,
             right_width: 320,
             terminal_height: 240,
             terminal_collapsed: false,
+            current_account_id: None,
         }
     }
 }
@@ -163,6 +167,20 @@ mod tests {
 
     const ID1: &str = "0159d87f-3f9c-4d46-8ca6-71a1f8a0a8e7";
     const ID2: &str = "7b1c2a34-5d6e-4f80-9a1b-2c3d4e5f6a7b";
+
+    #[test]
+    fn ui_state_without_current_account_loads() {
+        let ui: UiState = serde_json::from_str(
+            r#"{"leftWidth":220,"rightWidth":320,"terminalHeight":240,"terminalCollapsed":false}"#,
+        )
+        .unwrap();
+        assert_eq!(ui.current_account_id, None);
+    }
+
+    #[test]
+    fn ui_state_default_left_width_is_240() {
+        assert_eq!(UiState::default().left_width, 240);
+    }
 
     fn electron_account(id: &str, alias: &str) -> String {
         format!(

@@ -4,6 +4,7 @@ import App from "./App";
 import { conduit } from "@/lib/conduit";
 import { handleAuthenticated, useAccounts } from "@/store/accounts";
 import { flushSave, useLayout } from "@/store/layout";
+import { revealWindow } from "@/lib/reveal";
 import "./styles/globals.css";
 
 function BootError({ message }: { message: string }) {
@@ -27,6 +28,7 @@ async function boot() {
     useLayout.getState().hydrate(await conduit.ui.get());
   } catch (e) {
     root.render(<BootError message={e instanceof Error ? e.message : String(e)} />);
+    revealWindow();
     return;
   }
   useAccounts.getState().load().catch((e: unknown) => console.error("accounts load failed", e));
@@ -36,6 +38,7 @@ async function boot() {
       <App />
     </React.StrictMode>,
   );
+  revealWindow();
 }
 
 window.addEventListener("pagehide", flushSave);

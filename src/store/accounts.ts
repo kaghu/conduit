@@ -34,6 +34,28 @@ export const useAccounts = create<AccountsState>((set) => ({
     ),
 }));
 
+/**
+ * The account shown in the user menu: the saved one if it still exists, else the
+ * first logged-in account, else the first account, else none.
+ */
+export function resolveCurrentAccount(
+  accounts: AccountView[],
+  id: string | null,
+): AccountView | null {
+  return (
+    accounts.find((a) => a.id === id) ??
+    accounts.find((a) => a.authenticated) ??
+    accounts[0] ??
+    null
+  );
+}
+
+export function useCurrentAccount(): AccountView | null {
+  const accounts = useAccounts((s) => s.accounts);
+  const id = useLayout((s) => s.ui.currentAccountId);
+  return resolveCurrentAccount(accounts, id);
+}
+
 /** Login tab id per account id, so the tab can be marked on success. */
 const loginTabs = new Map<string, string>();
 
@@ -74,7 +96,7 @@ export async function startLogin(account: AccountView): Promise<void> {
     .getState()
     .add({ kind: "login", title: `Login: ${account.alias}`, open, external: true });
   loginTabs.set(account.id, tabId);
-  if (useLayout.getState().ui.terminalCollapsed) useLayout.getState().toggleTerminal();
+  useLayout.getState().openTerminal();
 }
 
 /** Boot handler for `account-authenticated`. */

@@ -10,7 +10,7 @@ import {
 import type { AccountView } from "@/lib/types";
 import { hasOpenLoginTab, startLogin, useAccounts } from "@/store/accounts";
 import { useTerminals } from "@/store/terminals";
-import { AddAccountForm } from "./AddAccountForm";
+import { AddAccountForm } from "@/components/accounts/AddAccountForm";
 
 const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
@@ -19,12 +19,15 @@ function status(a: AccountView) {
   return a.email ? `Logged in · ${a.email}` : "Logged in";
 }
 
-export function AccountsDialog({
+export function SettingsDialog({
   open,
   onOpenChange,
+  focusAddAccount = false,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Opened from "Add account…": put the cursor in the alias field. */
+  focusAddAccount?: boolean;
 }) {
   const accounts = useAccounts((s) => s.accounts);
   const remove = useAccounts((s) => s.remove);
@@ -69,11 +72,24 @@ export function AccountsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent
+        onOpenAutoFocus={(e) => {
+          if (!focusAddAccount) return;
+          e.preventDefault();
+          document.getElementById("account-alias")?.focus();
+        }}
+      >
         <DialogHeader>
-          <DialogTitle>Accounts</DialogTitle>
-          <DialogDescription>Claude accounts Conduit can run as.</DialogDescription>
+          <DialogTitle>Settings</DialogTitle>
+          <DialogDescription>Conduit preferences.</DialogDescription>
         </DialogHeader>
+        <section aria-labelledby="settings-accounts" className="flex flex-col gap-3">
+          <div>
+            <h3 id="settings-accounts" className="text-sm font-medium">
+              Accounts
+            </h3>
+            <p className="text-xs text-text-muted">Claude accounts Conduit can run as.</p>
+          </div>
         <ul className="flex flex-col gap-2">
           {accounts.map((a) => (
             <li key={a.id} className="flex flex-col gap-2 rounded-md border border-chrome-border p-2">
@@ -123,6 +139,7 @@ export function AccountsDialog({
           </p>
         )}
         <AddAccountForm onLoginStarted={() => onOpenChange(false)} />
+        </section>
       </DialogContent>
     </Dialog>
   );

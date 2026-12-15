@@ -1,13 +1,25 @@
 import { useState } from "react";
-import { AccountsDialog } from "@/components/accounts/AccountsDialog";
+import { SettingsDialog } from "@/components/settings/SettingsDialog";
 import { AppShell } from "@/components/shell/AppShell";
 
 export default function App() {
-  const [accountsOpen, setAccountsOpen] = useState(false);
+  const [settings, setSettings] = useState<{ open: boolean; focusAddAccount: boolean }>({
+    open: false,
+    focusAddAccount: false,
+  });
+  const openSettings = (focusAddAccount = false) => setSettings({ open: true, focusAddAccount });
   return (
     <>
-      <AppShell onAccountsClick={() => setAccountsOpen(true)} />
-      <AccountsDialog open={accountsOpen} onOpenChange={setAccountsOpen} />
+      <AppShell
+        onSettingsClick={() => openSettings()}
+        onManageAccounts={() => openSettings()}
+        onAddAccount={() => openSettings(true)}
+      />
+      <SettingsDialog
+        open={settings.open}
+        focusAddAccount={settings.focusAddAccount}
+        onOpenChange={(open) => setSettings((s) => ({ ...s, open }))}
+      />
     </>
   );
 }

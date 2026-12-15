@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ResizeHandle } from "./ResizeHandle";
 import { useLayout } from "@/store/layout";
@@ -6,31 +7,24 @@ import { useTerminals } from "@/store/terminals";
 import { TerminalView } from "@/components/terminal/TerminalView";
 import { cn } from "@/lib/utils";
 
-// Auto-open Shell 1 only the first time the panel is shown in a session.
-let autoOpened = false;
-/** Test helper. */
-export function resetAutoOpen() {
-  autoOpened = false;
-}
-
 export function TerminalPanel() {
   const { terminalHeight, terminalCollapsed } = useLayout((s) => s.ui);
   const setTerminalHeight = useLayout((s) => s.setTerminalHeight);
-  const toggleTerminal = useLayout((s) => s.toggleTerminal);
+  const closeTerminal = useLayout((s) => s.closeTerminal);
   const tabs = useTerminals((s) => s.tabs);
   const activeId = useTerminals((s) => s.activeId);
   const add = useTerminals((s) => s.add);
   const close = useTerminals((s) => s.close);
   const setActive = useTerminals((s) => s.setActive);
 
+  // Opening the panel with no shells starts one.
   useEffect(() => {
-    if (terminalCollapsed || autoOpened) return;
-    autoOpened = true;
-    if (useTerminals.getState().tabs.length === 0) add({ kind: "shell" });
+    if (!terminalCollapsed && useTerminals.getState().tabs.length === 0) add({ kind: "shell" });
   }, [terminalCollapsed, add]);
 
   return (
-    <div className="relative flex shrink-0 flex-col border-t border-chrome-border">
+    // Hidden, never unmounted: unmounting a TerminalView closes its shell.
+    <div hidden={terminalCollapsed} className="relative flex shrink-0 flex-col border-t border-border">
       {!terminalCollapsed && (
         <ResizeHandle
           orientation="horizontal"
@@ -71,13 +65,8 @@ export function TerminalPanel() {
             +
           </Button>
         </div>
-        <Button
-          variant="ghost"
-          size="xs"
-          aria-label={terminalCollapsed ? "Expand terminal" : "Collapse terminal"}
-          onClick={toggleTerminal}
-        >
-          {terminalCollapsed ? "▴" : "▾"}
+        <Button variant="ghost" size="icon-xs" aria-label="Close terminal" onClick={closeTerminal}>
+          <X />
         </Button>
       </div>
       <section

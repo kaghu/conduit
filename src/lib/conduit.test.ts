@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
+import { clearMocks, mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 import { conduit } from "@/lib/conduit";
 import type { AccountView, UiState } from "@/lib/types";
 
@@ -32,6 +32,7 @@ test("ui.set passes { ui } unchanged", async () => {
     rightWidth: 2,
     terminalHeight: 3,
     terminalCollapsed: true,
+    currentAccountId: null,
   };
   const spy = vi.fn((_cmd: string, _args: unknown) => undefined);
   mockIPC((cmd, args) => spy(cmd, args));
@@ -53,4 +54,12 @@ test("a string rejection becomes an Error", async () => {
   const p = conduit.accounts.login("x", 80, 24, () => {});
   await expect(p).rejects.toBeInstanceOf(Error);
   await expect(p).rejects.toThrow("Claude CLI not found");
+});
+
+test("showWindow shows the current window", async () => {
+  mockWindows("main");
+  const spy = vi.fn();
+  mockIPC((cmd, args) => spy(cmd, args));
+  await conduit.app.showWindow();
+  expect(spy).toHaveBeenCalledWith("plugin:window|show", { label: "main" });
 });

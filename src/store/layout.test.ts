@@ -7,7 +7,7 @@ vi.mock("@/lib/conduit", () => ({
 import { conduit } from "@/lib/conduit";
 import { useLayout } from "./layout";
 
-const base = { leftWidth: 240, rightWidth: 320, terminalHeight: 280, terminalCollapsed: false };
+const base = { leftWidth: 240, rightWidth: 320, terminalHeight: 280, terminalCollapsed: true, currentAccountId: null };
 
 describe("useLayout", () => {
   beforeEach(() => {
@@ -21,11 +21,35 @@ describe("useLayout", () => {
     vi.useRealTimers();
   });
 
-  test("clamps left width to 180-360", () => {
-    useLayout.getState().setLeftWidth(50);
+  test("clamps left width to 180-240", () => {
+    useLayout.getState().setLeftWidth(100);
     expect(useLayout.getState().ui.leftWidth).toBe(180);
-    useLayout.getState().setLeftWidth(999);
-    expect(useLayout.getState().ui.leftWidth).toBe(360);
+    useLayout.getState().setLeftWidth(400);
+    expect(useLayout.getState().ui.leftWidth).toBe(240);
+  });
+
+  test("hydrate starts with the terminal closed", () => {
+    useLayout.getState().hydrate({ ...base, terminalCollapsed: false });
+    expect(useLayout.getState().ui.terminalCollapsed).toBe(true);
+  });
+
+  test("hydrate clamps an old wide left width", () => {
+    useLayout.getState().hydrate({ ...base, leftWidth: 300 });
+    expect(useLayout.getState().ui.leftWidth).toBe(240);
+  });
+
+  test("openTerminal / closeTerminal set collapsed", () => {
+    useLayout.getState().openTerminal();
+    expect(useLayout.getState().ui.terminalCollapsed).toBe(false);
+    useLayout.getState().closeTerminal();
+    expect(useLayout.getState().ui.terminalCollapsed).toBe(true);
+  });
+
+  test("setCurrentAccount saves the id", () => {
+    useLayout.getState().setCurrentAccount("a2");
+    expect(useLayout.getState().ui.currentAccountId).toBe("a2");
+    vi.advanceTimersByTime(300);
+    expect(conduit.ui.set).toHaveBeenCalledWith({ ...base, currentAccountId: "a2" });
   });
 
   test("clamps right width to 260-560", () => {
@@ -46,9 +70,9 @@ describe("useLayout", () => {
 
   test("toggleTerminal flips collapsed", () => {
     useLayout.getState().toggleTerminal();
-    expect(useLayout.getState().ui.terminalCollapsed).toBe(true);
-    useLayout.getState().toggleTerminal();
     expect(useLayout.getState().ui.terminalCollapsed).toBe(false);
+    useLayout.getState().toggleTerminal();
+    expect(useLayout.getState().ui.terminalCollapsed).toBe(true);
   });
 
   test("selectMenu changes the menu item", () => {
@@ -69,10 +93,10 @@ describe("useLayout", () => {
   });
 
   test("hydrate does not save", () => {
-    useLayout.getState().hydrate({ ...base, leftWidth: 300 });
+    useLayout.getState().hydrate({ ...base, leftWidth: 200 });
     vi.advanceTimersByTime(1000);
     expect(conduit.ui.set).not.toHaveBeenCalled();
-    expect(useLayout.getState().ui.leftWidth).toBe(300);
+    expect(useLayout.getState().ui.leftWidth).toBe(200);
   });
 });
 

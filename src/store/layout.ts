@@ -6,6 +6,8 @@ export type MenuItem = "issues" | "planner";
 
 const SAVE_DELAY_MS = 300;
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+const LEFT_MIN = 180;
+const LEFT_MAX = 240;
 
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -41,6 +43,9 @@ interface LayoutState {
   setRightWidth: (px: number) => void;
   setTerminalHeight: (px: number) => void;
   toggleTerminal: () => void;
+  openTerminal: () => void;
+  closeTerminal: () => void;
+  setCurrentAccount: (id: string) => void;
   selectMenu: (item: MenuItem) => void;
 }
 
@@ -50,14 +55,27 @@ export const useLayout = create<LayoutState>((set, get) => {
     scheduleSave(get);
   };
   return {
-    ui: { leftWidth: 220, rightWidth: 320, terminalHeight: 240, terminalCollapsed: false },
+    ui: {
+      leftWidth: 240,
+      rightWidth: 320,
+      terminalHeight: 240,
+      terminalCollapsed: false,
+      currentAccountId: null,
+    },
     menuItem: "issues",
-    hydrate: (ui) => set({ ui }),
-    setLeftWidth: (px) => update({ leftWidth: clamp(px, 180, 360) }),
+    // The terminal always starts closed; older configs may hold a wider left sidebar.
+    hydrate: (ui) =>
+      set({
+        ui: { ...ui, leftWidth: clamp(ui.leftWidth, LEFT_MIN, LEFT_MAX), terminalCollapsed: true },
+      }),
+    setLeftWidth: (px) => update({ leftWidth: clamp(px, LEFT_MIN, LEFT_MAX) }),
     setRightWidth: (px) => update({ rightWidth: clamp(px, 260, 560) }),
     setTerminalHeight: (px) =>
       update({ terminalHeight: clamp(px, 120, Math.max(120, 0.7 * window.innerHeight)) }),
     toggleTerminal: () => update({ terminalCollapsed: !get().ui.terminalCollapsed }),
+    openTerminal: () => update({ terminalCollapsed: false }),
+    closeTerminal: () => update({ terminalCollapsed: true }),
+    setCurrentAccount: (currentAccountId) => update({ currentAccountId }),
     selectMenu: (menuItem) => set({ menuItem }),
   };
 });
